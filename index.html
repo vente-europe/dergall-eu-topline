@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dergall — EU Top Line</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1f5f9;color:#1e293b;font-size:13px}
+header{background:#0f2942;color:#fff;padding:18px 32px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:1.1rem;font-weight:700;letter-spacing:.01em}
+header span{font-size:.75rem;color:#94a3b8}
+.main{max-width:1100px;margin:0 auto;padding:28px 24px}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.kpi{background:#fff;border-radius:8px;padding:14px 18px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.kpi-v{font-size:1.25rem;font-weight:700;color:#0f2942;line-height:1.2}
+.kpi-l{font-size:.68rem;color:#64748b;margin-top:5px;text-transform:uppercase;letter-spacing:.05em}
+.charts-row{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-bottom:24px}
+.card{background:#fff;border-radius:8px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.07);margin-bottom:18px}
+.card h3{font-size:.83rem;font-weight:600;color:#475569;margin-bottom:16px}
+.chart-wrap{position:relative;height:300px}
+table{width:100%;border-collapse:collapse}
+th{background:#f8fafc;text-align:left;padding:8px 10px;font-weight:600;color:#475569;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid #e2e8f0}
+td{padding:7px 10px;border-bottom:1px solid #f1f5f9;font-size:.82rem}
+tr:hover td{background:#f8fafc}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;flex-shrink:0}
+.flag{margin-right:6px}
+.note{font-size:.7rem;color:#64748b;margin-top:18px;padding:10px 13px;background:#f8fafc;border-radius:6px;border-left:2px solid #cbd5e1;line-height:1.6}
+.total-row td{font-weight:700;color:#0f2942;background:#f8fafc;border-top:2px solid #e2e8f0}
+@media(max-width:700px){.kpi-row{grid-template-columns:1fr}.charts-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="clHeader">Competitive Landscape — Template Preview</h1>
+  <span id="clSubheader">Standalone template &middot; competitive-landscape.html</span>
+</header>
+
+<div class="main">
+  <div class="kpi-row" id="clKpis"></div>
+  <div class="charts-row">
+    <div class="card">
+      <h3 id="clBarTitle"></h3>
+      <div class="chart-wrap"><canvas id="clBarChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3 id="clPieTitle"></h3>
+      <div class="chart-wrap"><canvas id="clPieChart"></canvas></div>
+    </div>
+  </div>
+  <div class="charts-row">
+    <div class="card">
+      <h3>Revenue Share by Brand — 12M (€)</h3>
+      <div class="chart-wrap"><canvas id="brandRevPie"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Unit Share by Brand — 12M</h3>
+      <div class="chart-wrap"><canvas id="brandUnitPie"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 id="clTableTitle"></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Marketplace</th>
+          <th>Currency</th>
+          <th style="text-align:right">30-Day Units</th>
+          <th style="text-align:right">&times;12</th>
+          <th style="text-align:right">12M Units</th>
+          <th style="text-align:right">12M Revenue &euro;</th>
+          <th style="text-align:right">Share</th>
+        </tr>
+      </thead>
+      <tbody id="clTableBody"></tbody>
+    </table>
+  </div>
+  <div class="note" id="clNote"></div>
+</div>
+
+<script>
+// ╔══════════════════════════════════════════════════════════════════════════════╗
+// ║  CL_DATA — ONLY EDIT THIS BLOCK                                           ║
+// ║  Everything below renders from this data. Do not edit the rendering code.  ║
+// ╚══════════════════════════════════════════════════════════════════════════════╝
+
+var CL_DATA = {
+
+  // ── Header ──
+  title: 'Diatomaceous Earth \u2014 EU Markets \u00a0(Dergall Competitive Landscape)',
+  subtitle: '12-Month Projection \u00a0|\u00a0 Data: Last 30 Days (Mar 2026)',
+
+  // ── Chart titles ──
+  barTitle: 'Revenue by Marketplace \u2014 12M (\u20ac)',
+  pieTitle: 'Unit Share by Marketplace \u2014 12M',
+  tableTitle: 'Units by Marketplace \u2014 12M',
+
+  // ── Currency symbol for display ──
+  currency: '\u20ac',
+
+  // ── KPI Row (3 boxes) ──
+  kpis: [
+    { value: '\u20ac8.0M', label: 'Total 12M Revenue (all markets)' },
+    { value: '368,148', label: 'Total 12M Units Sold' },
+    { value: '5 Markets', label: 'UK \u2022 DE \u2022 FR \u2022 ES \u2022 IT' }
+  ],
+
+  // ── Marketplace data ──
+  markets: [
+    { code: 'DE', flag: '\ud83c\udde9\ud83c\uddea', name: 'Germany (DE)', color: '#2563eb', currency: 'EUR', units30d: 12639, units12m: 151668, revenue12m: 4361433 },
+    { code: 'UK', flag: '\ud83c\uddec\ud83c\udde7', name: 'United Kingdom (UK)', color: '#dc2626', currency: 'GBP \u2192 EUR', units30d: 8745, units12m: 104940, revenue12m: 1688015 },
+    { code: 'FR', flag: '\ud83c\uddeb\ud83c\uddf7', name: 'France (FR)', color: '#0891b2', currency: 'EUR', units30d: 5457, units12m: 65484, revenue12m: 1122470 },
+    { code: 'ES', flag: '\ud83c\uddea\ud83c\uddf8', name: 'Spain (ES)', color: '#d97706', currency: 'EUR', units30d: 2782, units12m: 33384, revenue12m: 580308 },
+    { code: 'IT', flag: '\ud83c\uddee\ud83c\uddf9', name: 'Italy (IT)', color: '#7c3aed', currency: 'EUR', units30d: 1056, units12m: 12672, revenue12m: 272459 }
+  ],
+
+  // ── Brand data (top 10 + Others) ──
+  brandsRevenue: [
+    { name: 'Organifer', value: 867544, color: '#dc2626' },
+    { name: 'Multi-Mite', value: 771302, color: '#2563eb' },
+    { name: 'H\u00dcHNER Land', value: 705138, color: '#0891b2' },
+    { name: 'GREEN GUARDIA', value: 443392, color: '#7c3aed' },
+    { name: 'Cumbasil', value: 398346, color: '#d97706' },
+    { name: 'SERENI-D', value: 315376, color: '#059669' },
+    { name: 'AniForte', value: 312764, color: '#e11d48' },
+    { name: 'PROTECT EXPERT', value: 278182, color: '#7c3aed' },
+    { name: 'PLANTAWA', value: 274567, color: '#0284c7' },
+    { name: 'Petigi', value: 249597, color: '#ca8a04' },
+    { name: 'Others', value: 3408479, color: '#94a3b8' }
+  ],
+
+  brandsUnits: [
+    { name: 'Multi-Mite', value: 42348, color: '#2563eb' },
+    { name: 'H\u00dcHNER Land', value: 29196, color: '#0891b2' },
+    { name: 'GREEN GUARDIA', value: 25200, color: '#7c3aed' },
+    { name: 'PLANTAWA', value: 19740, color: '#0284c7' },
+    { name: 'Pure Source Nutrition', value: 15864, color: '#dc2626' },
+    { name: 'Pranar\u00f4m', value: 14952, color: '#059669' },
+    { name: 'PROTECT EXPERT', value: 14520, color: '#7c3aed' },
+    { name: 'SERENI-D', value: 14496, color: '#d97706' },
+    { name: 'deuka', value: 11040, color: '#e11d48' },
+    { name: 'Cumbasil', value: 10992, color: '#ca8a04' },
+    { name: 'Others', value: 169800, color: '#94a3b8' }
+  ],
+
+  // ── Note text (HTML allowed) ──
+  note: '<strong>Data source:</strong> Helium 10 X-Ray extension \u2014 30-day snapshot exported Mar 2026, per marketplace keyword extraction with duplicates removed by ASIN. \u00a0\u00a0<strong>Methodology:</strong> 30-day figures \u00d7 12 = annual projection. \u00a0\u00a0<strong>FX rate (ECB, Mar 2026):</strong> GBP \u2192 EUR 1.195. \u00a0\u00a0Revenue figures are category-level (all ASINs in each marketplace file summed).'
+
+};
+
+// ╔══════════════════════════════════════════════════════════════════════════════╗
+// ║  RENDERING ENGINE — DO NOT EDIT BELOW THIS LINE                           ║
+// ╚══════════════════════════════════════════════════════════════════════════════╝
+
+(function clInit() {
+  var D = CL_DATA;
+  var markets = D.markets;
+  var LABELS = markets.map(function(m) { return m.code; });
+  var REVENUE = markets.map(function(m) { return m.revenue12m; });
+  var UNITS = markets.map(function(m) { return m.units12m; });
+  var COLORS = markets.map(function(m) { return m.color; });
+  var totalRev = REVENUE.reduce(function(a, b) { return a + b; }, 0);
+  var totalUnits = UNITS.reduce(function(a, b) { return a + b; }, 0);
+  var totalUnits30d = markets.reduce(function(a, m) { return a + m.units30d; }, 0);
+
+  // ── Header ──
+  document.getElementById('clHeader').innerHTML = D.title;
+  document.getElementById('clSubheader').textContent = D.subtitle;
+
+  // ── Chart titles ──
+  document.getElementById('clBarTitle').textContent = D.barTitle;
+  document.getElementById('clPieTitle').textContent = D.pieTitle;
+  document.getElementById('clTableTitle').textContent = D.tableTitle;
+
+  // ── KPIs ──
+  document.getElementById('clKpis').innerHTML = D.kpis.map(function(k) {
+    return '<div class="kpi"><div class="kpi-v">' + k.value + '</div><div class="kpi-l">' + k.label + '</div></div>';
+  }).join('');
+
+  // ── Table ──
+  var rows = markets.map(function(m) {
+    var share = (m.revenue12m / totalRev * 100).toFixed(1);
+    return '<tr>' +
+      '<td><span class="dot" style="background:' + m.color + '"></span>' + m.flag + ' ' + m.name + '</td>' +
+      '<td>' + m.currency + '</td>' +
+      '<td class="num">' + m.units30d.toLocaleString() + '</td>' +
+      '<td class="num">12\u00d7</td>' +
+      '<td class="num">' + m.units12m.toLocaleString() + '</td>' +
+      '<td class="num">' + D.currency + m.revenue12m.toLocaleString() + '</td>' +
+      '<td class="num">' + share + '%</td></tr>';
+  }).join('');
+  rows += '<tr class="total-row"><td colspan="2"><strong>Total</strong></td>' +
+    '<td class="num">' + totalUnits30d.toLocaleString() + '</td>' +
+    '<td class="num">\u2014</td>' +
+    '<td class="num">' + totalUnits.toLocaleString() + '</td>' +
+    '<td class="num">' + D.currency + totalRev.toLocaleString() + '</td>' +
+    '<td class="num">100%</td></tr>';
+  document.getElementById('clTableBody').innerHTML = rows;
+
+  // ── Note ──
+  document.getElementById('clNote').innerHTML = D.note;
+
+  // ── Bar chart ──
+  Chart.register(ChartDataLabels);
+  var cur = D.currency;
+
+  function fmtCur(v) {
+    return v >= 1e6 ? cur + (v / 1e6).toFixed(1) + 'M' : cur + (v / 1e3).toFixed(0) + 'K';
+  }
+
+  new Chart(document.getElementById('clBarChart'), {
+    type: 'bar',
+    data: {
+      labels: LABELS,
+      datasets: [{
+        data: REVENUE,
+        backgroundColor: COLORS,
+        borderRadius: 4,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            font: { size: 11 }, padding: 10, boxWidth: 12, boxHeight: 12,
+            generateLabels: function() {
+              return LABELS.map(function(label, i) {
+                return {
+                  text: label + '  ' + (REVENUE[i] / totalRev * 100).toFixed(1) + '%',
+                  fillStyle: COLORS[i],
+                  strokeStyle: COLORS[i],
+                  lineWidth: 0,
+                  index: i,
+                  hidden: false
+                };
+              });
+            }
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) { return ' ' + cur + ctx.parsed.y.toLocaleString('en', { maximumFractionDigits: 0 }); }
+          }
+        },
+        datalabels: {
+          anchor: 'end',
+          align: 'end',
+          formatter: function(v) { return fmtCur(v); },
+          font: { size: 11, weight: '600' },
+          color: '#1e293b'
+        }
+      },
+      layout: { padding: { top: 22 } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 12 } } },
+        y: {
+          grid: { color: '#e2e8f0' },
+          ticks: { callback: function(v) { return fmtCur(v); } }
+        }
+      }
+    }
+  });
+
+  // ── Marketplace doughnut chart ──
+  new Chart(document.getElementById('clPieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: LABELS,
+      datasets: [{
+        data: UNITS,
+        backgroundColor: COLORS,
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '52%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            font: { size: 11 }, padding: 10, boxWidth: 12, boxHeight: 12,
+            generateLabels: function(chart) {
+              return chart.data.labels.map(function(label, i) {
+                var val = chart.data.datasets[0].data[i];
+                var pct = (val / totalUnits * 100).toFixed(1);
+                var small = i >= 3;
+                return {
+                  text: small ? label + '  ' + pct + '%' : label,
+                  fillStyle: COLORS[i],
+                  strokeStyle: COLORS[i],
+                  lineWidth: 0,
+                  index: i,
+                  hidden: false
+                };
+              });
+            }
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              var pct = (ctx.parsed / totalUnits * 100).toFixed(1);
+              return ' ' + ctx.parsed.toLocaleString() + ' units (' + pct + '%)';
+            }
+          }
+        },
+        datalabels: {
+          display: function(ctx) { return ctx.dataIndex < 3; },
+          formatter: function(v) {
+            return (v / totalUnits * 100).toFixed(1) + '%';
+          },
+          color: '#fff',
+          font: { size: 11, weight: '700' }
+        }
+      }
+    }
+  });
+
+  // ── Brand Revenue Pie ──
+  var brRev = D.brandsRevenue;
+  var brRevTotal = brRev.reduce(function(a, b) { return a + b.value; }, 0);
+  new Chart(document.getElementById('brandRevPie'), {
+    type: 'doughnut',
+    data: {
+      labels: brRev.map(function(b) { return b.name; }),
+      datasets: [{
+        data: brRev.map(function(b) { return b.value; }),
+        backgroundColor: brRev.map(function(b) { return b.color; }),
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '48%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            font: { size: 10 }, padding: 8, boxWidth: 10, boxHeight: 10,
+            generateLabels: function(chart) {
+              return chart.data.labels.map(function(label, i) {
+                var val = chart.data.datasets[0].data[i];
+                var pct = (val / brRevTotal * 100).toFixed(1);
+                return {
+                  text: label + '  ' + pct + '%',
+                  fillStyle: brRev[i].color,
+                  strokeStyle: brRev[i].color,
+                  lineWidth: 0,
+                  index: i,
+                  hidden: false
+                };
+              });
+            }
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              var pct = (ctx.parsed / brRevTotal * 100).toFixed(1);
+              return ' ' + cur + ctx.parsed.toLocaleString() + ' (' + pct + '%)';
+            }
+          }
+        },
+        datalabels: {
+          display: function(ctx) { return ctx.dataIndex < 4; },
+          formatter: function(v) {
+            return (v / brRevTotal * 100).toFixed(1) + '%';
+          },
+          color: '#fff',
+          font: { size: 10, weight: '700' }
+        }
+      }
+    }
+  });
+
+  // ── Brand Units Pie ──
+  var brUni = D.brandsUnits;
+  var brUniTotal = brUni.reduce(function(a, b) { return a + b.value; }, 0);
+  new Chart(document.getElementById('brandUnitPie'), {
+    type: 'doughnut',
+    data: {
+      labels: brUni.map(function(b) { return b.name; }),
+      datasets: [{
+        data: brUni.map(function(b) { return b.value; }),
+        backgroundColor: brUni.map(function(b) { return b.color; }),
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '48%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            font: { size: 10 }, padding: 8, boxWidth: 10, boxHeight: 10,
+            generateLabels: function(chart) {
+              return chart.data.labels.map(function(label, i) {
+                var val = chart.data.datasets[0].data[i];
+                var pct = (val / brUniTotal * 100).toFixed(1);
+                return {
+                  text: label + '  ' + pct + '%',
+                  fillStyle: brUni[i].color,
+                  strokeStyle: brUni[i].color,
+                  lineWidth: 0,
+                  index: i,
+                  hidden: false
+                };
+              });
+            }
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              var pct = (ctx.parsed / brUniTotal * 100).toFixed(1);
+              return ' ' + ctx.parsed.toLocaleString() + ' units (' + pct + '%)';
+            }
+          }
+        },
+        datalabels: {
+          display: function(ctx) { return ctx.dataIndex < 4; },
+          formatter: function(v) {
+            return (v / brUniTotal * 100).toFixed(1) + '%';
+          },
+          color: '#fff',
+          font: { size: 10, weight: '700' }
+        }
+      }
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
