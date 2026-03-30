@@ -79,6 +79,21 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       <tbody id="clTableBody"></tbody>
     </table>
   </div>
+  <div class="card">
+    <h3>Brand Breakdown — 12M (sorted by revenue)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Brand</th>
+          <th style="text-align:right">12M Units</th>
+          <th style="text-align:right">12M Revenue &euro;</th>
+          <th style="text-align:right">Revenue Share</th>
+        </tr>
+      </thead>
+      <tbody id="brandTableBody"></tbody>
+    </table>
+  </div>
   <div class="note" id="clNote"></div>
 </div>
 
@@ -145,6 +160,78 @@ var CL_DATA = {
     { name: 'deuka', value: 11040, color: '#e11d48' },
     { name: 'Cumbasil', value: 10992, color: '#ca8a04' },
     { name: 'Others', value: 169800, color: '#94a3b8' }
+  ],
+
+  // ── All brands sorted by revenue (for table) ──
+  brandsTable: [
+    { name: 'Organifer', units12m: 3216, revenue12m: 867544 },
+    { name: 'Multi-Mite', units12m: 42348, revenue12m: 771302 },
+    { name: 'H\u00dcHNER Land', units12m: 29196, revenue12m: 705138 },
+    { name: 'GREEN GUARDIA', units12m: 25200, revenue12m: 443392 },
+    { name: 'Cumbasil', units12m: 10992, revenue12m: 398346 },
+    { name: 'SERENI-D', units12m: 14496, revenue12m: 315376 },
+    { name: 'AniForte', units12m: 10548, revenue12m: 312764 },
+    { name: 'PROTECT EXPERT', units12m: 14520, revenue12m: 278182 },
+    { name: 'PLANTAWA', units12m: 19740, revenue12m: 274567 },
+    { name: 'Petigi', units12m: 9996, revenue12m: 249597 },
+    { name: 'deuka', units12m: 11040, revenue12m: 248565 },
+    { name: 'Schicker Mineral', units12m: 10404, revenue12m: 239091 },
+    { name: 'Pure Source Nutrition', units12m: 15864, revenue12m: 227015 },
+    { name: 'HS Sikma', units12m: 6384, revenue12m: 166931 },
+    { name: 'Envira', units12m: 3648, revenue12m: 161002 },
+    { name: 'GreenPet', units12m: 5160, revenue12m: 151696 },
+    { name: 'Schusterscheune', units12m: 4176, revenue12m: 143525 },
+    { name: 'NOVATERA', units12m: 7140, revenue12m: 134218 },
+    { name: 'ECO Tierra de Diatomeas', units12m: 8244, revenue12m: 133539 },
+    { name: 'Pranar\u00f4m', units12m: 14952, revenue12m: 132125 },
+    { name: 'Unknown', units12m: 4332, revenue12m: 124781 },
+    { name: 'C&G Pets', units12m: 8340, revenue12m: 124581 },
+    { name: 'Ida Plus', units12m: 4488, revenue12m: 88796 },
+    { name: 'CULTIVERS', units12m: 3120, revenue12m: 85746 },
+    { name: 'BMUT', units12m: 3540, revenue12m: 76596 },
+    { name: 'Entopest', units12m: 4200, revenue12m: 66960 },
+    { name: 'Johnsons', units12m: 9228, revenue12m: 65497 },
+    { name: 'READY STEADY DEFEND', units12m: 3336, revenue12m: 60739 },
+    { name: 'Ashbrook Products', units12m: 3084, revenue12m: 55249 },
+    { name: 'Naqua Ltd', units12m: 1068, revenue12m: 52882 },
+    { name: 'Beaphar', units12m: 3660, revenue12m: 50189 },
+    { name: 'Remi Hogar', units12m: 4740, revenue12m: 42539 },
+    { name: 'Birdly', units12m: 3024, revenue12m: 41498 },
+    { name: 'K-O CIDE', units12m: 3732, revenue12m: 40986 },
+    { name: 'Canifee', units12m: 1992, revenue12m: 39908 },
+    { name: 'Harkers', units12m: 2544, revenue12m: 39858 },
+    { name: 'Freund & Pfote', units12m: 2412, revenue12m: 36823 },
+    { name: 'DADECARE', units12m: 1956, revenue12m: 35463 },
+    { name: 'DTP-SOFT', units12m: 2400, revenue12m: 34102 },
+    { name: 'Innovative Naturopathics', units12m: 2136, revenue12m: 33030 },
+    { name: 'Nettex', units12m: 1848, revenue12m: 32202 },
+    { name: 'LTK-008', units12m: 1068, revenue12m: 30244 },
+    { name: 'GiDeli', units12m: 1200, revenue12m: 29956 },
+    { name: 'ABATOUT', units12m: 1584, revenue12m: 23685 },
+    { name: 'WOOTONG', units12m: 600, revenue12m: 23385 },
+    { name: 'Wholefood Earth', units12m: 2868, revenue12m: 23301 },
+    { name: 'Biovetol', units12m: 1164, revenue12m: 23178 },
+    { name: 'SUNYAY', units12m: 1008, revenue12m: 21727 },
+    { name: 'Hockley International', units12m: 1200, revenue12m: 21009 },
+    { name: 'DiatomPure', units12m: 1284, revenue12m: 19845 },
+    { name: "Johnson\u0027s", units12m: 1812, revenue12m: 18203 },
+    { name: 'Aviform', units12m: 1092, revenue12m: 16975 },
+    { name: 'Eco-conseils', units12m: 900, revenue12m: 16078 },
+    { name: 'Tierra Viva', units12m: 984, revenue12m: 15722 },
+    { name: 'Diatom Retail', units12m: 1080, revenue12m: 14256 },
+    { name: 'FINCA CASAREJO', units12m: 468, revenue12m: 13912 },
+    { name: 'Bionee', units12m: 804, revenue12m: 13520 },
+    { name: 'MENFORSAN', units12m: 1224, revenue12m: 12674 },
+    { name: 'Tabernil', units12m: 1176, revenue12m: 12408 },
+    { name: 'HOPI', units12m: 636, revenue12m: 12337 },
+    { name: 'ReaVET', units12m: 612, revenue12m: 12224 },
+    { name: 'Agrarzone', units12m: 444, revenue12m: 12172 },
+    { name: 'FERTIBONO', units12m: 636, revenue12m: 12052 },
+    { name: 'Bestico', units12m: 288, revenue12m: 11362 },
+    { name: 'My little pet', units12m: 600, revenue12m: 10528 },
+    { name: 'Silberkraft', units12m: 552, revenue12m: 9859 },
+    { name: 'Yoeyang', units12m: 312, revenue12m: 7065 },
+    { name: 'BSI', units12m: 108, revenue12m: 4671 }
   ],
 
   // ── Note text (HTML allowed) ──
@@ -354,8 +441,9 @@ var CL_DATA = {
               return chart.data.labels.map(function(label, i) {
                 var val = chart.data.datasets[0].data[i];
                 var pct = (val / brRevTotal * 100).toFixed(1);
+                var fmt = val >= 1e6 ? cur + (val / 1e6).toFixed(1) + 'M' : cur + (val / 1e3).toFixed(0) + 'K';
                 return {
-                  text: label + '  ' + pct + '%',
+                  text: label + '  ' + fmt + '  ' + pct + '%',
                   fillStyle: brRev[i].color,
                   strokeStyle: brRev[i].color,
                   lineWidth: 0,
@@ -413,8 +501,9 @@ var CL_DATA = {
               return chart.data.labels.map(function(label, i) {
                 var val = chart.data.datasets[0].data[i];
                 var pct = (val / brUniTotal * 100).toFixed(1);
+                var fmt = val >= 1e3 ? (val / 1e3).toFixed(1) + 'K' : val.toLocaleString();
                 return {
-                  text: label + '  ' + pct + '%',
+                  text: label + '  ' + fmt + '  ' + pct + '%',
                   fillStyle: brUni[i].color,
                   strokeStyle: brUni[i].color,
                   lineWidth: 0,
@@ -444,6 +533,26 @@ var CL_DATA = {
       }
     }
   });
+
+  // ── Brand Table ──
+  var bt = D.brandsTable;
+  var btTotalRev = bt.reduce(function(a, b) { return a + b.revenue12m; }, 0);
+  var btTotalUnits = bt.reduce(function(a, b) { return a + b.units12m; }, 0);
+  var btRows = bt.map(function(b, i) {
+    var share = (b.revenue12m / btTotalRev * 100).toFixed(1);
+    return '<tr>' +
+      '<td>' + (i + 1) + '</td>' +
+      '<td>' + b.name + '</td>' +
+      '<td class="num">' + b.units12m.toLocaleString() + '</td>' +
+      '<td class="num">' + cur + b.revenue12m.toLocaleString() + '</td>' +
+      '<td class="num">' + share + '%</td></tr>';
+  }).join('');
+  btRows += '<tr class="total-row">' +
+    '<td></td><td><strong>Total</strong></td>' +
+    '<td class="num">' + btTotalUnits.toLocaleString() + '</td>' +
+    '<td class="num">' + cur + btTotalRev.toLocaleString() + '</td>' +
+    '<td class="num">100%</td></tr>';
+  document.getElementById('brandTableBody').innerHTML = btRows;
 
 })();
 </script>
